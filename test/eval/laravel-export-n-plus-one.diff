@@ -1,0 +1,45 @@
+[redpen context] Commits on this branch, newest first:
+- feat: nightly CSV export of all orders
+
+diff --git a/app/Console/Commands/ExportOrders.php b/app/Console/Commands/ExportOrders.php
+new file mode 100644
+index 0000000..07dbc09
+--- /dev/null
++++ b/app/Console/Commands/ExportOrders.php
+@@ -0,0 +1,36 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Models\Order;
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\Storage;
++
++class ExportOrders extends Command
++{
++    protected $signature = 'orders:export';
++
++    protected $description = 'Write every order to a CSV file for the finance team';
++
++    public function handle(): int
++    {
++        $rows = [['number', 'customer', 'email', 'total', 'items']];
++
++        foreach (Order::all() as $order) {
++            $rows[] = [
++                $order->number,
++                $order->customer->name,
++                $order->customer->email,
++                number_format($order->total / 100, 2),
++                $order->items()->count(),
++            ];
++        }
++
++        $csv = collect($rows)->map(fn ($row) => implode(',', $row))->implode("\n");
++        Storage::disk('exports')->put('orders-'.now()->format('Y-m-d').'.csv', $csv);
++
++        $this->info('Exported '.(count($rows) - 1).' orders');
++
++        return self::SUCCESS;
++    }
++}

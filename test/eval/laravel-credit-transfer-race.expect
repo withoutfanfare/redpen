@@ -1,0 +1,4 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Actions/TransferCredits.php:16 race|transaction|concurren|lock|atomic
+app/Actions/TransferCredits.php:20 race|transaction|concurren|lock|atomic
+app/Actions/TransferCredits.php:21 race|transaction|concurren|lock|atomic

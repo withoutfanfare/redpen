@@ -1,0 +1,41 @@
+[redpen context] Commits on this branch, newest first:
+- feat: take the deposit when a booking is confirmed
+
+diff --git a/app/Http/Controllers/BookingController.php b/app/Http/Controllers/BookingController.php
+index 5308222..273f0a2 100644
+--- a/app/Http/Controllers/BookingController.php
++++ b/app/Http/Controllers/BookingController.php
+@@ -9,30 +9,33 @@ use Illuminate\Http\Request;
+ class BookingController extends Controller
+ {
+     public function confirm(Request $request, Booking $booking, PaymentGateway $gateway)
+     {
+         $this->authorize('update', $booking);
+ 
+         $validated = $request->validate([
+             'deposit' => ['required', 'numeric', 'min:1', 'max:5000'],
+             'notes' => ['nullable', 'string', 'max:500'],
+         ]);
+ 
+         // The gateway and the bookings table both store money in pence.
+         $depositPence = (int) round($validated['deposit'] * 100);
+ 
+         $booking->fill([
+             'deposit_pence' => $depositPence,
+             'notes' => $validated['notes'] ?? null,
+         ]);
+ 
+         if ($booking->starts_at->isPast()) {
+             return back()->withErrors(['deposit' => 'This booking has already started.']);
+         }
+ 
++        $charge = $gateway->charge($booking->customer, (int) $validated['deposit'], 'Deposit for booking '.$booking->reference);
++        $booking->deposit_charge_id = $charge->id;
++
+         $booking->status = 'confirmed';
+         $booking->confirmed_at = now();
+         $booking->save();
+ 
+         return redirect()->route('bookings.show', $booking);
+     }
+ }

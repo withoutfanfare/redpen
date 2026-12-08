@@ -1,0 +1,44 @@
+[redpen context] Commits on this branch, newest first:
+- feat: include the grand total in the monthly statement
+
+diff --git a/app/Services/StatementBuilder.php b/app/Services/StatementBuilder.php
+index 3355bac..c157554 100644
+--- a/app/Services/StatementBuilder.php
++++ b/app/Services/StatementBuilder.php
+@@ -7,33 +7,36 @@ use App\Models\Account;
+ class StatementBuilder
+ {
+     public function build(Account $account, string $month): array
+     {
+         $lines = [];
+ 
+         foreach ($account->invoices()->forMonth($month)->get() as $invoice) {
+             $total = 0;
+             $items = [];
+ 
+             foreach ($invoice->items as $item) {
+                 $items[] = [
+                     'description' => $item->description,
+                     'quantity' => $item->quantity,
+                     'amount' => $item->amount_pence,
+                 ];
+             }
+ 
+             $lines[] = [
+                 'number' => $invoice->number,
+                 'issued' => $invoice->issued_at->toDateString(),
+                 'items' => $items,
+                 'invoice_total' => $invoice->total_pence,
+             ];
++
++            $total += $invoice->total_pence;
+         }
+ 
+         return [
+             'account' => $account->name,
+             'month' => $month,
+             'lines' => $lines,
++            'grand_total' => $total ?? 0,
+         ];
+     }
+ }

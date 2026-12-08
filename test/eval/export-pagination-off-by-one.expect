@@ -1,0 +1,2 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Services/AuditLogReader.php:14 offset|skip|first page|off.by.one|page 1

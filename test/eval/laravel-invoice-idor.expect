@@ -1,0 +1,2 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Http/Controllers/InvoiceController.php:20 IDOR|another (user|customer)|owner|belong|authori[sz]

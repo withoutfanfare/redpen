@@ -1,0 +1,4 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Console/Commands/ExportOrders.php:19 N\+1|eager|queries|memory
+app/Console/Commands/ExportOrders.php:22 N\+1|eager|queries|memory
+app/Console/Commands/ExportOrders.php:25 N\+1|eager|queries|memory

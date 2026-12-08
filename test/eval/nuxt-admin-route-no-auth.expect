@@ -1,0 +1,3 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+server/api/admin/users/[id].delete.ts:3 auth|admin|permission|anyone|any user
+server/api/admin/users/[id].delete.ts:9 auth|admin|permission|anyone|any user

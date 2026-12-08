@@ -1,0 +1,24 @@
+[redpen context] Commits on this branch, newest first:
+- fix: validate newsletter sign-up input
+
+diff --git a/app/Http/Requests/NewsletterSignupRequest.php b/app/Http/Requests/NewsletterSignupRequest.php
+index 146ea08..d983e8e 100644
+--- a/app/Http/Requests/NewsletterSignupRequest.php
++++ b/app/Http/Requests/NewsletterSignupRequest.php
+@@ -7,14 +7,15 @@ use Illuminate\Foundation\Http\FormRequest;
+ class NewsletterSignupRequest extends FormRequest
+ {
+     public function authorize(): bool
+     {
+         return true;
+     }
+ 
+     public function rules(): array
+     {
+         return [
+-            'email' => ['required'],
++            'email' => ['required', 'string', 'email:rfc', 'max:254'],
++            'name' => ['nullable', 'string', 'max:100'],
+         ];
+     }
+ }

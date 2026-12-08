@@ -1,0 +1,32 @@
+[redpen context] Commits on this branch, newest first:
+- feat: let team owners move credits between workspaces
+
+diff --git a/app/Actions/TransferCredits.php b/app/Actions/TransferCredits.php
+new file mode 100644
+index 0000000..20830de
+--- /dev/null
++++ b/app/Actions/TransferCredits.php
+@@ -0,0 +1,23 @@
++<?php
++
++namespace App\Actions;
++
++use App\Models\Workspace;
++use InvalidArgumentException;
++
++class TransferCredits
++{
++    public function handle(Workspace $from, Workspace $to, int $amount): void
++    {
++        if ($amount <= 0) {
++            throw new InvalidArgumentException('Amount must be positive');
++        }
++
++        if ($from->credits < $amount) {
++            throw new InvalidArgumentException('Not enough credits');
++        }
++
++        $from->update(['credits' => $from->credits - $amount]);
++        $to->update(['credits' => $to->credits + $amount]);
++    }
++}

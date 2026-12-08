@@ -1,0 +1,35 @@
+[redpen context] Commits on this branch, newest first:
+- feat: admins can delete users from the dashboard
+
+diff --git a/server/api/admin/users/[id].delete.ts b/server/api/admin/users/[id].delete.ts
+new file mode 100644
+index 0000000..4bee474
+--- /dev/null
++++ b/server/api/admin/users/[id].delete.ts
+@@ -0,0 +1,12 @@
++import { db } from '~/server/utils/db'
++
++export default defineEventHandler(async (event) => {
++  const id = Number(getRouterParam(event, 'id'))
++  if (!Number.isInteger(id)) {
++    throw createError({ statusCode: 400, statusMessage: 'Invalid user id' })
++  }
++
++  await db.deleteFrom('users').where('id', '=', id).execute()
++
++  return { deleted: id }
++})
+diff --git a/server/api/admin/users/index.get.ts b/server/api/admin/users/index.get.ts
+new file mode 100644
+index 0000000..a892c0b
+--- /dev/null
++++ b/server/api/admin/users/index.get.ts
+@@ -0,0 +1,8 @@
++import { db } from '~/server/utils/db'
++import { requireAdmin } from '~/server/utils/auth'
++
++export default defineEventHandler(async (event) => {
++  await requireAdmin(event)
++
++  return db.selectFrom('users').select(['id', 'email', 'name']).execute()
++})

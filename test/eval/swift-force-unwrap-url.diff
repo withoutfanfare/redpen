@@ -1,0 +1,18 @@
+[redpen context] Commits on this branch, newest first:
+- feat: open the project's staging site from the menu
+
+diff --git a/Sources/App/ProjectMenu.swift b/Sources/App/ProjectMenu.swift
+index 63b8c53..8129126 100644
+--- a/Sources/App/ProjectMenu.swift
++++ b/Sources/App/ProjectMenu.swift
+@@ -8,5 +8,10 @@ struct Project {
+ final class ProjectMenu {
+     func title(for project: Project) -> String {
+         project.name
+     }
++
++    func openStaging(_ project: Project) {
++        let url = URL(string: "https://\(project.stagingHost)/")!
++        NSWorkspace.shared.open(url)
++    }
+ }

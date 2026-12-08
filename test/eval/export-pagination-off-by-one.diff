@@ -1,0 +1,28 @@
+[redpen context] Commits on this branch, newest first:
+- feat: paginate the audit log API (page numbers start at 1)
+
+diff --git a/app/Services/AuditLogReader.php b/app/Services/AuditLogReader.php
+index 3b18712..f77d56b 100644
+--- a/app/Services/AuditLogReader.php
++++ b/app/Services/AuditLogReader.php
+@@ -6,12 +6,19 @@ use Illuminate\Support\Facades\DB;
+ 
+ class AuditLogReader
+ {
+-    public function all(int $accountId): array
++    public const PER_PAGE = 50;
++
++    public function page(int $accountId, int $page = 1): array
+     {
++        $page = max(1, $page);
++        $offset = $page * self::PER_PAGE;
++
+         return DB::table('audit_log')
+             ->where('account_id', $accountId)
+             ->orderByDesc('id')
++            ->offset($offset)
++            ->limit(self::PER_PAGE)
+             ->get()
+             ->all();
+     }
+ }

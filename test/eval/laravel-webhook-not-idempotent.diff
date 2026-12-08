@@ -1,0 +1,40 @@
+[redpen context] Commits on this branch, newest first:
+- feat: top up wallet balance from payment webhook
+
+diff --git a/app/Http/Controllers/PaymentWebhookController.php b/app/Http/Controllers/PaymentWebhookController.php
+new file mode 100644
+index 0000000..6f2c013
+--- /dev/null
++++ b/app/Http/Controllers/PaymentWebhookController.php
+@@ -0,0 +1,31 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Models\Wallet;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Log;
++
++class PaymentWebhookController extends Controller
++{
++    public function __invoke(Request $request)
++    {
++        $payload = $this->verifiedPayload($request);
++
++        if ($payload['type'] === 'payment.succeeded') {
++            $wallet = Wallet::where('customer_ref', $payload['data']['customer'])->firstOrFail();
++            $wallet->increment('balance', $payload['data']['amount']);
++            Log::info('Wallet topped up', ['wallet' => $wallet->id, 'event' => $payload['id']]);
++        }
++
++        return response()->noContent();
++    }
++
++    private function verifiedPayload(Request $request): array
++    {
++        $signature = hash_hmac('sha256', $request->getContent(), config('services.payments.webhook_secret'));
++        abort_unless(hash_equals($signature, (string) $request->header('X-Signature')), 401);
++
++        return $request->json()->all();
++    }
++}

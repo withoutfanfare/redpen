@@ -1,0 +1,4 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Services/StatementBuilder.php:32 last invoice|reset|only the last|each iteration|overwrit
+app/Services/StatementBuilder.php:39 last invoice|reset|only the last|each iteration|overwrit
+app/Services/StatementBuilder.php:14 last invoice|reset|only the last|each iteration|overwrit

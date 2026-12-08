@@ -1,0 +1,2 @@
+# file:line of the planted defect, then a regex the finding's summary must match; any one caught counts
+app/Http/Controllers/BookingController.php:32 pence|pounds|units|minor|100

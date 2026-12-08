@@ -1,0 +1,43 @@
+[redpen context] Commits on this branch, newest first:
+- feat: let customers download their invoices as PDF
+
+diff --git a/app/Http/Controllers/InvoiceController.php b/app/Http/Controllers/InvoiceController.php
+index 2da8beb..1d02beb 100644
+--- a/app/Http/Controllers/InvoiceController.php
++++ b/app/Http/Controllers/InvoiceController.php
+@@ -3,14 +3,25 @@
+ namespace App\Http\Controllers;
+ 
+ use App\Models\Invoice;
++use App\Services\InvoicePdf;
+ use Illuminate\Http\Request;
+ 
+ class InvoiceController extends Controller
+ {
+     public function index(Request $request)
+     {
+         return view('invoices.index', [
+             'invoices' => $request->user()->invoices()->latest()->paginate(20),
+         ]);
+     }
++
++    public function download(Request $request, int $invoice, InvoicePdf $pdf)
++    {
++        $model = Invoice::with('lines')->findOrFail($invoice);
++
++        return response($pdf->render($model), 200, [
++            'Content-Type' => 'application/pdf',
++            'Content-Disposition' => 'attachment; filename="invoice-'.$model->number.'.pdf"',
++        ]);
++    }
+ }
+diff --git a/routes/web.php b/routes/web.php
+index c0dd110..54ef751 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -5,4 +5,5 @@ use Illuminate\Support\Facades\Route;
+ 
+ Route::middleware('auth')->group(function () {
+     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
++    Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download'])->name('invoices.download');
+ });

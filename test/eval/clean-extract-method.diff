@@ -1,0 +1,31 @@
+[redpen context] Commits on this branch, newest first:
+- refactor: extract basket total calculation
+
+diff --git a/app/Services/Basket.php b/app/Services/Basket.php
+index 513b96b..ea26925 100644
+--- a/app/Services/Basket.php
++++ b/app/Services/Basket.php
+@@ -5,17 +5,22 @@ namespace App\Services;
+ class Basket
+ {
+     /** @param array<int, array{price: int, quantity: int}> $lines */
+     public function __construct(private array $lines)
+     {
+     }
+ 
+     public function summary(): array
++    {
++        return ['lines' => count($this->lines), 'total' => $this->total()];
++    }
++
++    public function total(): int
+     {
+         $total = 0;
+         foreach ($this->lines as $line) {
+             $total += $line['price'] * $line['quantity'];
+         }
+ 
+-        return ['lines' => count($this->lines), 'total' => $total];
++        return $total;
+     }
+ }

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run `swift test` under Apple Command Line Tools (no full Xcode / no
+# swift.org toolchain required). CLT ships the Swift Testing framework and its
+# interop dylib but SwiftPM doesn't put them on the default search/rpath — so
+# a bare `swift test` fails with "no such module 'Testing'" then, once that's
+# on the path, a dlopen miss for lib_TestingInterop.dylib. These flags add the
+# two directories CLT actually keeps them in, derived from `xcode-select -p`
+# so this is portable to any CLT-only Mac, not hardcoded to one machine.
+#
+# The -target flag pins the test binary's deployment target to the package
+# floor (macOS 14) to dodge a @Test macro deployment-target mismatch. On a
+# full toolchain a bare `swift test` also works; these flags stay harmless.
+#
+# Usage: bin/test [any extra swift-test args, e.g. --filter ReviewConfigTests]
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# Command Line Tools on macOS 27 lack the SwiftUI macro plugin (@State fails to
+# expand), so a full Xcode builds and tests the app without any extra flags.
+XCODE_DEV=/Applications/Xcode.app/Contents/Developer
+if [ -z "${DEVELOPER_DIR:-}" ] && [ -d "$XCODE_DEV" ]; then
+  DEVELOPER_DIR="$XCODE_DEV" exec swift test "$@"
+fi
+
+DEVROOT="$(xcode-select -p)/Library/Developer"
+FW="$DEVROOT/Frameworks"
+LIB="$DEVROOT/usr/lib"
+
+exec swift test \
+  -Xswiftc -F -Xswiftc "$FW" \
+  -Xswiftc -target -Xswiftc arm64-apple-macosx14.0 \
+  -Xlinker -rpath -Xlinker "$FW" \
+  -Xlinker -rpath -Xlinker "$LIB" \
+  "$@"

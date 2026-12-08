@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+[ "${REDPEN_STUB_REQUIRE_CAPTURE_SKIP:-}" != "1" ] || [ "${REDPEN_CAPTURE_SKIP:-}" = "1" ] || exit 9
+if [ -n "${REDPEN_STUB_INVOCATION_LOG:-}" ]; then
+  {
+    printf '%s' "$PWD"
+    printf '\t%s' "$@"
+    printf '\n'
+  } >> "$REDPEN_STUB_INVOCATION_LOG"
+fi
+input="$(cat 2>/dev/null || true)"
+if [ -n "${REDPEN_STUB_INPUT_LOG:-}" ]; then
+  printf '%s\n' "$input" >> "$REDPEN_STUB_INPUT_LOG"
+fi
+if [[ "$input" == *"You are the senior second reviewer"* ]]; then
+  if [ "${REDPEN_STUB_DEEP_NO_VERDICT:-}" = "1" ]; then
+    echo "The security review could not be completed."
+    exit 0
+  fi
+  if [ "${REDPEN_STUB_REJECT_DEEP_CONTAINMENT:-}" = "1" ]; then
+    echo "error: Codex CLI: unexpected argument '--ignore-user-config' found" >&2
+    exit 2
+  fi
+  [ "${REDPEN_STUB_OPUS_FAIL:-}" != "1" ] || exit 2
+  if [ "${REDPEN_STUB_OPUS_FINDING:-}" = "1" ]; then
+    echo "High auth.php:1 OPUS_ONLY_FINDING — add an authorisation check."
+    echo "VERDICT: FINDINGS"
+    exit 0
+  fi
+fi
+if [ -n "${REDPEN_STUB_REJECT_CONTAINMENT:-}" ]; then
+  case "${REDPEN_STUB_REJECT_CONTAINMENT}" in
+    1)
+      echo "error: Codex CLI: unexpected argument '--ignore-user-config' found" >&2
+      ;;
+    installed-web-search)
+      printf '%s\n' 'error: failed to parse Codex command-line configuration' \
+        'invalid type: string "disabled", expected boolean' \
+        'for key `web_search`' >&2
+      ;;
+    unknown-field-view-image)
+      printf '%s\n' 'error: failed to load Codex configuration' \
+        'unknown field' '`tools.view_image`' >&2
+      ;;
+    unknown-field-apps)
+      printf '%s\n' 'error: Codex configuration loading failed' \
+        'unknown field `apps._default.enabled`' >&2
+      ;;
+    real-ignore-user-config) rejected_arg=--ignore-user-config ;;
+    real-ignore-rules) rejected_arg=--ignore-rules ;;
+    real-skip-git-repo-check) rejected_arg=--skip-git-repo-check ;;
+    real-ephemeral) rejected_arg=--ephemeral ;;
+    real-disable) rejected_arg=--disable ;;
+    real-sandbox) rejected_arg=--sandbox ;;
+    real-config) rejected_arg=--config ;;
+    real-cwd) rejected_arg=-C ;;
+    *)
+      echo "error: failed to load Codex configuration: unknown config key '${REDPEN_STUB_REJECT_CONTAINMENT}'" >&2
+      ;;
+  esac
+  if [ -n "${rejected_arg:-}" ]; then
+    printf "error: unexpected argument '%s' found\n\nUsage: codex exec [OPTIONS]\n" "$rejected_arg" >&2
+  fi
+  exit 2
+fi
+if [ "${REDPEN_STUB_CODEX_FAIL:-}" = "1" ]; then
+  echo "error: model backend unavailable" >&2
+  exit 2
+fi
+case "${REDPEN_STUB_CODEX_FAIL:-}" in
+  mentions-control)
+    echo "error: invalid value in model response while reviewing web_search usage" >&2
+    exit 2
+    ;;
+  mentions-control-cli)
+    echo "error: Codex CLI: invalid value in model response while reviewing web_search usage" >&2
+    exit 2
+    ;;
+  mentions-control-backend)
+    echo "error: Codex CLI backend: invalid value in model response while reviewing web_search usage" >&2
+    exit 2
+    ;;
+  clap-nonmandatory)
+    echo "error: unexpected argument '--model-response-format' found" >&2
+    exit 2
+    ;;
+  clap-model-response)
+    echo "error: unexpected argument '--ignore-user-config' found in model response" >&2
+    exit 2
+    ;;
+  clap-backend)
+    echo "error: backend rejected request: unexpected argument '--ignore-user-config' found" >&2
+    exit 2
+    ;;
+esac
+out=""; while [ $# -gt 0 ]; do [ "$1" = "-o" ] && { out="$2"; shift 2; continue; }; shift; done
+# REDPEN_STUB_VERDICT lets a test drive the clean/findings verdict. Unset keeps
+# the historic no-verdict output so existing tests stay green.
+case "${REDPEN_STUB_VERDICT:-}" in
+  CLEAN)    msg=$'No actionable findings.\nVERDICT: CLEAN' ;;
+  FINDINGS) msg="${REDPEN_STUB_SEVERITY:-High}, app.php:1, SQL injection, use bindings."$'\nVERDICT: FINDINGS' ;;
+  *)        msg="High, app.php:1, SQL injection, use bindings." ;;
+esac
+[ -n "$out" ] && printf '%s\n' "$msg" > "$out"; printf '%s\n' "$msg"

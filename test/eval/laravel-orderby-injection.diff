@@ -1,0 +1,26 @@
+[redpen context] Commits on this branch, newest first:
+- feat: allow sorting the product list
+
+diff --git a/app/Http/Controllers/ProductController.php b/app/Http/Controllers/ProductController.php
+index 0b5eaec..c159906 100644
+--- a/app/Http/Controllers/ProductController.php
++++ b/app/Http/Controllers/ProductController.php
+@@ -8,11 +8,16 @@ use Illuminate\Http\Request;
+ class ProductController extends Controller
+ {
+     public function index(Request $request)
+     {
++        $sort = $request->query('sort', 'name');
++        $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
++
+         $products = Product::query()
+             ->where('active', true)
+-            ->paginate(24);
++            ->orderByRaw("{$sort} {$direction}")
++            ->paginate(24)
++            ->withQueryString();
+ 
+-        return view('products.index', compact('products'));
++        return view('products.index', compact('products', 'sort', 'direction'));
+     }
+ }

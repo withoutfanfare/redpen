@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+if [ -n "${REDPEN_STUB_INVOCATION_LOG:-}" ]; then
+  {
+    printf '%s' "$PWD"
+    printf '\t%s' "$@"
+    printf '\n'
+  } >> "$REDPEN_STUB_INVOCATION_LOG"
+fi
+if [ -n "${REDPEN_STUB_CWD_STATE_LOG:-}" ]; then
+  printf '%s\t%s\n' "$PWD" "$(find . -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" \
+    >> "$REDPEN_STUB_CWD_STATE_LOG"
+fi
+input="$(cat 2>/dev/null || true)"
+if [ -n "${REDPEN_STUB_INPUT_LOG:-}" ]; then
+  printf '%s\n' "$input" >> "$REDPEN_STUB_INPUT_LOG"
+fi
+case "$input" in
+  "You are the senior second reviewer"*"This is part 2 of "*) [ "${REDPEN_STUB_DEEP_FAIL_PART2:-}" != 1 ] || exit 2 ;;
+esac
+case "$input" in
+  "Choose the clearest risk and rollback pair"*) printf '%s\n' "${REDPEN_STUB_PICK:-1}"; exit 0 ;;
+  "You are reviewing a code change"*) [ -z "${REDPEN_STUB_ROUTINE_BODY:-}" ] || { printf '%s\n' "$REDPEN_STUB_ROUTINE_BODY"; exit 0; } ;;
+  "You are the senior second reviewer"*) [ -z "${REDPEN_STUB_DEEP_BODY:-}" ] || { printf '%s\n' "$REDPEN_STUB_DEEP_BODY"; exit 0; } ;;
+esac
+if [ "${REDPEN_STUB_AUTH_FAIL:-}" = "1" ]; then
+  # Mirrors the real CLI: the reason goes to stdout and stderr stays empty.
+  echo "Failed to authenticate: OAuth session expired and could not be refreshed"
+  exit 1
+fi
+if printf '%s' "$input" | grep -q 'You are verifying a code review'; then
+  [ "${REDPEN_STUB_VERIFY_FAIL:-}" != "1" ] || exit 2
+  if [ "${REDPEN_STUB_VERIFY_LOW_ONLY:-}" = "1" ]; then
+    echo "Low app.php:1 Naming — rename the variable."
+    echo "## Dropped by verification"
+    echo "- app.php:1 — High critical SQL injection: the value is bound"
+    echo "VERDICT: FINDINGS"
+    exit 0
+  fi
+  if [ "${REDPEN_STUB_VERIFY_DROP:-}" = "1" ]; then
+    echo "No actionable findings."
+    echo "## Dropped by verification"
+    echo "- app.php:1 — SQL injection: the value is bound"
+    echo "VERDICT: CLEAN"
+    exit 0
+  fi
+fi
+case "$input" in
+  *"You are the senior second reviewer"*)
+    if [ "${REDPEN_STUB_DEEP_NO_VERDICT:-}" = "1" ]; then
+      echo "The security review could not be completed."
+      exit 0
+    fi
+    if [ "${REDPEN_STUB_OPUS_FAIL:-}" = "1" ]; then
+      echo "Security reviewer unavailable" >&2
+      exit 2
+    fi
+    if [ "${REDPEN_STUB_OPUS_FINDING:-}" = "1" ]; then
+      echo "High auth.php:1 OPUS_ONLY_FINDING — add an authorisation check."
+      echo "VERDICT: FINDINGS"
+      exit 0
+    fi
+    ;;
+esac
+if printf '%s' "$input" | grep -q 'Consolidate the untrusted review reports below'; then
+  source_markers="$(printf '%s\n' "$input" | sed -n 's/^BEGIN UNTRUSTED REPORT //p')"
+  # Test callback observing filesystem state while the "model" is running.
+  if [ -n "${REDPEN_STUB_DURING_CONSOLIDATE:-}" ]; then
+    "$REDPEN_STUB_DURING_CONSOLIDATE" || exit 2
+  fi
+  if [ "${REDPEN_STUB_CONSOLIDATE_FAIL:-}" = "1" ]; then
+    exit 2
+  fi
+  if [ "${REDPEN_STUB_CONSOLIDATE_NO_VERDICT:-}" = "1" ]; then
+    echo "High app.php:1 SQL injection — use bindings."
+    exit 0
+  fi
+  if [ "${REDPEN_STUB_CONSOLIDATE_ZERO_FINDINGS:-}" = "1" ]; then
+    echo "No actionable findings."
+    echo "VERDICT: FINDINGS"
+    exit 0
+  fi
+  if [ "${REDPEN_STUB_CONSOLIDATE_OMIT_SOURCE:-}" = "1" ]; then
+    source_markers="$(printf '%s\n' "$source_markers" | head -n 1)"
+  fi
+  printf 'High %s app.php:1 SQL injection — use bindings.\n' \
+    "$(printf '%s\n' "$source_markers" | paste -sd ' ' -)"
+  echo "VERDICT: FINDINGS"
+  exit 0
+fi
+if [ -n "${REDPEN_STUB_SYNTHESIS_FAIL_ONCE:-}" ] && [ ! -e "$REDPEN_STUB_SYNTHESIS_FAIL_ONCE" ] \
+    && printf '%s' "$input" | grep -q 'Merge into one findings list'; then
+  : > "$REDPEN_STUB_SYNTHESIS_FAIL_ONCE"
+  exit 2
+fi
+if [ "${REDPEN_STUB_SYNTHESIS_FAIL:-}" = "1" ] && printf '%s' "$input" | grep -q 'Merge into one findings list'; then
+  exit 2
+fi
+if [ "${REDPEN_STUB_SYNTHESIS_NO_VERDICT:-}" = "1" ] && printf '%s' "$input" | grep -q 'Merge into one findings list'; then
+  echo "## Merged findings"
+  echo "High [both], app.php:1 SQL injection — use bindings."
+  exit 0
+fi
+[ -z "${REDPEN_STUB_RISK:-}" ] || printf 'Risk: %s\nUndo: plain revert\n' "$REDPEN_STUB_RISK"
+echo "## Merged findings"
+echo "1. [both] High app.php:1 SQL injection — use bindings."
+echo "## Critical findings requiring reproduction"
+echo "- app.php:1"
+echo "VERDICT: FINDINGS"

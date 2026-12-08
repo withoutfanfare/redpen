@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Record invocations when a test asks, so it can assert gh was (not) called.
+[ -n "${REDPEN_STUB_GH_LOG:-}" ] && printf '%s\n' "$*" >> "$REDPEN_STUB_GH_LOG"
+case "$*" in *"--body-file -") [ -n "${REDPEN_STUB_GH_LOG:-}" ] && cat > "$REDPEN_STUB_GH_LOG.body" ;; esac
+if [ "${1:-}" = "pr" ] && [ "${2:-}" = "view" ]; then
+  case "$*" in
+    *headRepository*) printf '%s\n' "${REDPEN_STUB_PR_REPO:-repo}" ;;
+    *) [ -n "${REDPEN_STUB_PR_NUMBER:-}" ] && printf '%s\n' "$REDPEN_STUB_PR_NUMBER" ;;
+  esac
+fi
+if [ "$1" = pr ] && [ "$2" = list ] && [ -f "${REDPEN_STUB_PR_LIST:-}" ]; then
+  cat "$REDPEN_STUB_PR_LIST"
+fi
+exit 0

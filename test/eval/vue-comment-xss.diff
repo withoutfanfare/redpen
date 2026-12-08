@@ -1,0 +1,27 @@
+[redpen context] Commits on this branch, newest first:
+- feat: show formatted comments on tickets
+
+diff --git a/components/TicketComment.vue b/components/TicketComment.vue
+index 44323ce..3599825 100644
+--- a/components/TicketComment.vue
++++ b/components/TicketComment.vue
+@@ -1,10 +1,17 @@
+ <script setup lang="ts">
+-defineProps<{ comment: { author: string; body: string; createdAt: string } }>()
++const props = defineProps<{ comment: { author: string; body: string; createdAt: string } }>()
++
++// Keep line breaks and turn URLs into links.
++const formatted = computed(() =>
++  props.comment.body
++    .replace(/\n/g, '<br>')
++    .replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank">$1</a>')
++)
+ </script>
+ 
+ <template>
+   <article class="comment">
+     <header>{{ comment.author }} · {{ comment.createdAt }}</header>
+-    <p>{{ comment.body }}</p>
++    <p v-html="formatted" />
+   </article>
+ </template>

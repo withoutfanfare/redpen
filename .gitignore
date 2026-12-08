@@ -1,0 +1,8 @@
+.worktrees/
+graphify-out/
+
+.DS_Store
+*.log
+.build/
+.superpowers/
+.support/
