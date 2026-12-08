@@ -70,6 +70,25 @@ Reviews only happen when code actually changed, and the same diff is never
 reviewed twice within 24 hours. Each report's `base:` line records exactly
 what it was compared against, for example `base: origin/staging@6817d53a2`.
 
+## Let your AI set it up
+
+Setting up involves a few checks and settings. If you would rather not do them
+by hand, ask your coding assistant (Claude Code, Codex or similar) to do it.
+Paste this into a new session:
+
+```text
+Set up Red Pen on this Mac for me. Follow the instructions in docs/AI-SETUP.md
+in the Red Pen repository, https://github.com/withoutfanfare/redpen. If you have
+not cloned it yet, fetch that file from the repository first. Tell me what you
+will change and wait for my yes before you start. Do the steps you can, and ask
+me to do the ones you cannot, one at a time.
+```
+
+The assistant checks what you already have, asks four short questions, installs,
+and proves it works with `redpen test`. It cannot sign you in to Claude Code,
+approve the Codex hook, install Xcode or restart your open sessions, so it will
+ask you for those. The instructions are in [docs/AI-SETUP.md](docs/AI-SETUP.md).
+
 ## Get started
 
 `redpen` is a single Bash file. Clone this repo (or just download the `redpen`

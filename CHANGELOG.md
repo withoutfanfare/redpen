@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [docs/AI-SETUP.md](docs/AI-SETUP.md) and a readme prompt, so a coding assistant can install and set up Red Pen, and ask you only for the steps it cannot do.
+
 - Public release preparation: added an MIT licence, replaced two built-in note-tool hooks with one `REVIEW_POST_COMMAND` setting, stopped skipping any folders by default, and made `redpen update` install only signed release tags, show the changes and ask first.
 
 ### 29 November 2026
