@@ -30,11 +30,14 @@ you have pinned. This page is for the maintainer who signs releases.
 2. Sign and push a tag:
 
    ```bash
-   git -c gpg.format=ssh -c user.signingkey=~/.ssh/redpen_release tag -s v0.3.0 -m "v0.3.0"
+   git -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.signingkey=~/.ssh/redpen_release tag -s v0.3.0 -m "v0.3.0"
    git push origin v0.3.0
    ```
 
-3. Check it: `git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag v0.3.0`.
+3. Check it: `git -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag v0.3.0`.
+
+`gpg.ssh.program=ssh-keygen` is there on purpose. Some git configs hold an empty
+`gpg.ssh.program`, which makes signing fail with `cannot run`.
 
 Never move or re-use a tag. A client that already fetched it will refuse the
 new one, which is what you want.

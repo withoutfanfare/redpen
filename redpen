@@ -108,7 +108,7 @@ cmd_update() {
       echo "redpen: the remote has no release tags (v*); use --head to follow the branch tip." >&2
       return 1
     fi
-    if ! git -C "$repo" -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$pin" verify-tag "$tag" >/dev/null 2>&1; then
+    if ! git -C "$repo" -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$pin" verify-tag "$tag" >/dev/null 2>&1; then
       echo "redpen: tag $tag is not signed by a key in $pin; refusing to update." >&2
       return 1
     fi
