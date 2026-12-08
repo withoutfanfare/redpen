@@ -2,7 +2,7 @@
 # redpen — automatic code review for local coding agents. Single-file CLI.
 # shellcheck disable=SC1090,SC2012,SC2034,SC2016,SC2053
 set -uo pipefail
-REDPEN_VERSION="0.2.0"
+REDPEN_VERSION="0.3.0"
 # The REDPEN_TEST_* switches inject failures and run hook programs for the test
 # suite. Outside the suite they are ignored, so a stray environment variable can
 # never make a real run execute an arbitrary program.

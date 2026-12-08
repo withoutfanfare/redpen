@@ -117,7 +117,7 @@ on the configured base branch.
 | `redpen install [--no-launchd] [--copy]` | (Re-)installs. From a git checkout it symlinks the binary at the repo, so code fixes ship live without reinstalling; `--copy` forces a standalone copy instead |
 | `redpen uninstall [--no-launchd\|--purge]` | Removes redpen; `--purge` also deletes `~/RedPenReviewQueue` |
 | `redpen update` | Verifies the newest signed `v*` release tag against your pinned keys, lists the incoming commits, asks (or takes `--yes`), fast-forwards the checkout the install points at (`--head` follows the branch tip unsigned), then re-runs install so hooks, config and the watcher refresh too. Only works when installed from a clone |
-| `redpen version` / `redpen help` | Version and command summary. In a checkout `version` appends the short commit (`redpen 0.2.0 (93fa668)`) — comparing that across machines is the quickest way to spot drift |
+| `redpen version` / `redpen help` | Version and command summary. In a checkout `version` appends the short commit (`redpen 0.3.0 (93fa668)`) — comparing that across machines is the quickest way to spot drift |
 
 ## Reading a report
 
